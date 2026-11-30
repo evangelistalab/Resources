@@ -1,0 +1,818 @@
+\documentclass{article}
+\usepackage[margin=1.25in]{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.5 em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{9pt}{8pt}
+
+\newtcblisting{graycode}{
+  colback=gray!10,
+  colframe=gray!30,
+  listing only,
+  boxrule=0.4pt,
+  arc=2pt,
+  listing options={
+    basicstyle=\ttfamily,
+    escapeinside={(*@}{@*)}
+  }
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    % filecolor=magenta,      
+    urlcolor=cyan,
+    % pdftitle={Overleaf Example},
+    % pdfpagemode=FullScreen,
+}
+
+% backslashes and forwardslashes
+\newcommand{\bs}{\textbackslash}
+\newcommand{\fs}{\slash}
+
+% inline code command 
+\newcommand{\code}[1]{%
+  \colorbox{gray!15}{\texttt{#1}}%
+}
+
+% color text faint gray
+\definecolor{faintgray}{RGB}{120,120,120}
+\newcommand{\fgray}[1]{\textcolor{faintgray}{#1}}
+
+% color text red-orange
+\definecolor{darkredorange}{RGB}{200,70,20}
+\newcommand{\red}[1]{\textcolor{darkredorange}{#1}}
+
+\title{Evangelista Lab Manual}
+\author{Zhijian Chen, Kevin Marin, Abby Pavlicek}
+\date{June 2026}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+\section{Introduction}
+Welcome to the Evangelista Lab Manual! Below you can find things you desire to know, or things you'd like to add, or things you'd like to update. If you've learned something useful outside of this manual, please consider adding said information to our manual. 
+\subsection{Purpose of this Guide}
+The purpose of this guide is to provide a centralized reference for software installation, development workflows, Linux basics, and computational resources used in the Evangelista Lab. The instruction is primarily intended for new group members, but may also serve as a point of reference for existing group members when setting up new machines, troubleshooting, or accessing remote computing resources . 
+\subsection{Lab Computing Resources}
+Our lab's computing resources can be found at \href{http://he.chem.emory.edu}{http://he.chem.emory.edu}
+\subsection{Accounts and Access}
+Our cluster administrator, \href{mailto:zijun.zhao@emory.edu}{zijun.zhao@emory.edu}, manages access to the lab's computing resources.
+
+\pagebreak
+\section{Linux Basics}
+Section authors: Charli, Abby 
+
+\subsection{Navigating the Terminal: Windows}
+The default terminal for Windows is Powershell; however, for scientific computing applications, using Linux with Ubuntu often provides a smoother workflow than installing software directly on Windows. WSL (Windows Subsystem for Linux) is Microsoft's compatibility layer that allows Linux to run inside Windows, and Ubuntu is a Linux distribution that can run on WSL, and provides access to commands and programming tools discussed throughout this manual. Some basic commands, such as \code{cd}, \code{ls}, and \code{scp} will work in the native Windows Powershell terminal, and you can use those to move around your home directory (I often access my Downloads and Documents folders through Powershell rather than Ubuntu). Other useful commands, such as \code{grep} and \code{sudo}, are designed for a Linux environment and won't work on Powershell. 
+
+Use \code{Windows} + \code{r}, then type \code{powershell} in the prompt line to launch a Windows Powershell terminal. In the Powershell window, run \code{wsl --install} to install the Windows Subsystem for Linux. This should also download Ubuntu automatically, but you may need to restart your computer if prompted. Once installed, you can launch an Ubuntu terminal via \code{Windows} + \code{r} + type \code{wsl}, or by clicking `Ubuntu' from the drop-down list in the header bar of the terminal (it's like opening a new tab on your browser). Now you are ready to work in the terminal!
+
+A note on file storage: Powershell terminals open in your home folder by default: \code{C:\bs Users\bs user}. Ubuntu terminals, on the other hand, open in the Ubuntu application folder on your computer: \code{\bs\bs wsl.localhost\bs Ubuntu\bs home\bs user}. When you are looking for files you have stored in a directory in the Ubuntu terminal, keep this in mind. It might be useful to pin this directory to your quick access sidebar in File Explorer (for example, I have \code{\bs\bs wsl.localhost\bs Ubuntu\bs home\bs user\bs forte2} pinned in my quick access so I can easily drag and drop my research files to other places).  
+
+\subsection{Navigating the Terminal: MacOS}
+MacOS has the built-in app Terminal. You can set the same terminal window as one of the panels in VS Code. Either way the Linux commands are the same. 
+
+\subsection{File Management}
+When you are in the terminal window, I recommend using \code{pwd} to see what folder you are in first, then use \code{ls} to see what files are in this folder. Other powerful file navigation commands, which are worth looking up, include \code{grep} to search files for patterns and \code{find} to search files by type or write time.
+
+VIM is a built-in file editor compatible with almost all file types. To create or open a file type \code{vim} + \code{`file.filetype'} (insert ``.py" for a python file, ``.ipynb" for a Jupyter Notebook, etc.). To exit a file without saving changes use \code{esc} + \code{:q!}. To save and quit, use \code{:wq} or \code{esc + Shift + zz}. To enter editor mode, use \code{i}. You can undo changes made in editor mode by pressing \code{esc} to enter normal mode, then \code{:u} to undo. When you are in \code{esc} mode, use \code{dd} to delete lines. If you'd like to open a file in read-only mode, use \code{less} + filename.
+
+\code{*} is a powerful tool in Linux. \code{ls} + \code{*.xyz} will show all files of \code{xyz} type. \code{ls} + \code{*molecule*} will show all files with names matching ``molecule". \code{ls} + \code{0*} will show all files starting with $0,$ and so on. The \code{*} command can also be useful for deleting files and cleaning up directories; for example, \code{rm *.out} will remove all output files ending in the pattern `.out', and \code{rm folder/*} can remove all files in a folder. Similarly, copying or moving files with a certain pattern might be useful: \code{cp *.cube ./orbitals} or \code{mv *.cube ./orbitals} to move all cube files into a folder called `orbitals'. 
+
+See section 3.7 for a more complete list of terminal commands.
+
+\subsection{SSH}
+To access the cluster, use \code{ssh username@he.chem.emory.edu}. You will be prompted to type in your password. Note that you won't see what you typed in, i.e., the line is blank even if you typed in anything. I recommend saving your password somewhere so you can copy and paste. 
+However, if you have your \code{SSH Key} set up, there is no need to type in your password every time. In windows, you can sign on to the cluster using \code{ssh} in both Powershell and Ubuntu.
+
+\subsubsection{Generate an SSH Key}
+
+Open a terminal and run
+
+\begin{verbatim}
+ssh-keygen -t ed10086
+\end{verbatim}
+
+Press Enter to accept the default file location:
+
+\begin{verbatim}
+/Users/username/.ssh/id_ed10086
+\end{verbatim}
+
+You may optionally set a passphrase for additional security.
+
+Verify that the key files were created:
+
+\begin{verbatim}
+ls ~/.ssh
+\end{verbatim}
+
+You should see
+
+\begin{verbatim}
+id_ed10086
+id_ed10086.pub
+\end{verbatim}
+
+\subsubsection{Copy the Public Key to the Cluster}
+
+Run
+
+\begin{verbatim}
+ssh-copy-id username@he.chem.emory.edu.
+\end{verbatim}
+
+You will be prompted for your cluster password one final time. The command will automatically copy your public key to the cluster and configure the necessary files.
+
+If the command completes successfully, you should see a message similar to
+
+\begin{verbatim}
+Number of key(s) added: 1
+\end{verbatim}
+
+\subsubsection{Test the Connection}
+
+Log into the cluster:
+
+\begin{verbatim}
+ssh username@he.chem.emory.edu.
+\end{verbatim}
+
+You should now be able to log in without entering your cluster password.
+
+\subsubsection{Troubleshooting}
+
+Check that your key exists:
+
+\begin{verbatim}
+ls ~/.ssh
+\end{verbatim}
+
+Check that your public key was copied to the cluster:
+
+\begin{verbatim}
+ssh username@he.chem.emory.edu
+cat ~/.ssh/authorized_keys
+\end{verbatim}
+
+Verify that your public key appears in the file.
+
+If \texttt{ssh-copy-id} is unavailable on your system, you can manually copy the key:
+
+\begin{verbatim}
+cat ~/.ssh/id_ed10086.pub
+\end{verbatim}
+
+Copy the output, log into the cluster, and append it to
+
+\begin{verbatim}
+~/.ssh/authorized_keys
+\end{verbatim}
+
+using a text editor such as \texttt{vim} or \texttt{nano}.
+
+\subsection{SCP}
+\subsubsection{Transferring Files with SCP}
+
+The \texttt{scp} command allows files to be copied between your local machine and the cluster. Note: \code{scp} can also be used in Windows Powershell!
+
+\subsubsection{Copying a File to the Cluster}
+
+To copy a local file to the cluster:
+
+\begin{graycode}
+ scp local_file username@cluster-address:destination
+\end{graycode}
+
+For example,
+
+\begin{graycode}
+ scp input.dat username@he.chem.emory.edu:~/project/
+\end{graycode}
+
+This copies \texttt{input.dat} from your computer to the directory
+\texttt{~/project/} on the cluster.
+
+\subsubsection{Copying a File from the Cluster}
+
+To copy a file from the cluster to your local machine:
+
+\begin{graycode}
+ scp username@cluster-address:file C:/path/to/directory
+\end{graycode}
+
+For example, using `.' copies the file into your current directory (use \code{pwd} to check your current directory):
+
+\begin{graycode}
+ scp username@cluster-address:~/project/output.dat .
+\end{graycode}
+
+
+\subsubsection{Copying Directories}
+
+To copy an entire directory, use the recursive \texttt{-r} option:
+
+\begin{graycode}
+ scp -r ~/my_project/* username@cluster-address:~/destination/
+\end{graycode}
+
+Similarly, to download a directory:
+
+\begin{graycode}
+ scp -r username@cluster-address:~/my_project/ .
+\end{graycode}
+
+There may be times when it is easier to package large directories to a \code{.zip} or \code{.tar} file and copy that file instead, then unpack it in the new location. \code{zip} and \code{tar} are both recognized Linux commands which can pack and unpack directories. Sometimes, when you download program packages for Linux (like VMD, section 6.7.1) they will come in a `tarball' format, which is just a \code{.tar} file that you need to use the \code{tar} command to unpack. 
+
+\subsection{Transferring Files with rsync}
+
+While \texttt{scp} is convenient for small transfers, \texttt{rsync} is generally preferred for large directories and repeated transfers.
+
+Unlike \texttt{scp}, \texttt{rsync} only transfers files that have changed, making it much faster when synchronizing projects.
+
+\subsubsection{Copying a Directory to the Cluster}
+
+\begin{graycode}
+ rsync -av my_project/ username@cluster-address:~/my_project/
+\end{graycode}
+
+The options used here are:
+
+\begin{itemize}
+\item[] \texttt{-a}: archive mode (preserves file structure and permissions)
+\item[] \texttt{-v}: verbose output
+\end{itemize}
+
+\subsubsection{Copying a Directory from the Cluster}
+
+\begin{graycode}
+ rsync -av username@cluster-address:~/my_project/ my_project/
+\end{graycode}
+
+\subsubsection{Useful Options}
+
+Display transfer progress:
+
+\begin{graycode}
+ rsync -av --progress source destination
+\end{graycode}
+
+Compress data during transfer:
+
+\begin{graycode}
+ rsync -avz source destination
+\end{graycode}
+
+\subsubsection{When to Use rsync}
+
+\begin{itemize}
+\item Backing up research projects
+\item Synchronizing local and cluster directories
+\item Transferring large numbers of files
+\item Resuming interrupted transfers
+\end{itemize}
+
+For large projects, \texttt{rsync} is generally preferred over \texttt{scp}. 
+Note: I generally prefer rsync over scp at all times. 
+
+\subsection{Common Commands}
+\begin{itemize}
+\item[] \code{\red{cd} \red{<}path to folder\red{>}} - change folder path (\code{cd \~} to go to home dir.)
+\item[] \code{\red{ls} -a} - show all files including hidden files
+\item[] \code{\red{ls} -l}  - list files in alphabetical order
+\item[] \code{\red{ls} -lr} - list files in reversed alphabetical order
+\item[] \code{\red{ls} -t} - list files from latest to oldest (oldest files will be closest to the command line)
+\item[] \code{\red{ls} -lt} - list files in the same order with dates of file creation
+\item[] \code{\red{ls} -lrt} - list files in reversed order with dates of file creation
+\item[] \code{\red{pwd}} - show current folder you are in
+\item[] \code{\red{mkdir} \red{<}new folder name\red{>}} - make a new folder
+\item[] \code{\red{rmdir} \red{<}new folder name\red{>}} - remove a new folder (only if folder is empty)
+\item[] \code{\red{rm}} removes a file; \code{\red{rm -r}} removes a non-empty directory or specified files within a directory (hint: combine with \code{*}); \code{\red{rm -rf}} - all powerful removal; use caution when using this, since it will delete anything you desire and there's no backup. You won't be able to find it in your trash!
+\item[] \code{\red{cp} \red{<}file/folder to copy\red{>} \red{<}where to place copy\red{>}} - copy file or folder
+\item[] \code{\red{mv} \red{<}file/folder to move\red{>} \red{<}where to place file/folder\red{>}} - move file or folder
+\item[] \code{\red{clear}} - clears terminal screen and scrollback buffer (if any). 
+\item[] \code{\red{cat} <filename>} - prints contents of a file in terminal. Specify \code{-n} to display line numbers, or \code{\red{tac}} instead of \code{\red{cat}} to print lines in reverse order.
+\item[] \code{\red{grep}} - search files for specific text patterns. Useful when farming data from many jobs.
+
+Examples:
+\code{\red{grep} -n "pattern"} + [file(s) to search] to display the line number of the pattern when found:
+\begin{graycode}
+     grep -n "Energy" *.out
+...
+h2o_geomopt_hf.out:484:Total Energy       :          -76.04080400 Eh           -2069.17547 eV
+h2o_geomopt_hf.out:488:Electronic Energy  :          -85.16018387 Eh           -2317.32641 eV
+h2o_geomopt_hf.out:489:One Electron Energy:         -122.84037492 Eh           -3342.65654 eV
+... (it prints a lot more than this)
+\end{graycode}
+
+\code{\red{grep} -r "pattern"} + [directory] to recursively search all files in the directory for a specific pattern:
+\begin{graycode}
+      grep -r "Final CI" mols/
+mols/cr_dimer/equilibrium/chromium_dimer.out:  Final CI     -2086.6440703030     -2086.6440703030
+mols/iron_complex/hs/iron_oxo_complex.out:  Final CI     -5357.5095541645     -5357.5095541644 
+mols/iron_complex/ls/iron_oxo_complex.out:  Final CI     -5357.5113201561     -5357.5113201561
+mols/n2/equilibrium/n2.out:  Final CI      -109.1316875586      -109.1316875586
+...
+\end{graycode}
+
+\item[] \code{\red{find} [path] [pattern]} - similar to \code{grep}, search directories for specific file patterns.
+
+Examples: to find by name:
+\begin{graycode}
+    find . -name "*.out" #finds output files and prints path. 
+    #use -iname for case insensitivity 
+\end{graycode}
+To find by file type:
+\begin{graycode}
+    find . -name "orbitals" -type d 
+    #searches for directories called `orbitals'.
+\end{graycode}
+
+\end{itemize}
+
+\pagebreak
+
+\section{Visual Studio Code}
+Section authors: Kevin, Charli \\
+Visual Studio Code (or VSCode) is a free customizable code editor. Download it \href{https://code.visualstudio.com}{here}.
+\subsection{Useful shortcuts}
+\begin{itemize}
+\item Comment/Uncomment selected lines: \code{Command} + \code{/} (in Mac) or \code{Control} + \code{/} (in Win)
+\item Open/close terminal: \code{Control} + \code{\`}
+\item Multi line selection: \code{Shift} + \code{Option} + drag mouse (in Mac) or \code{Shift} + \code{Alt} + drag mouse (in Win)
+\item Opening a file from Terminal: \code{cmd}(in Mac) + hover mouse + click. Files are highlighted with underscore, and if clicked, will be shown in editor. 
+\end{itemize}
+\subsection{Recommended Extensions}
+To add extensions from your VSCode editor, press \code{Shift} + \code{Command} + \code{X} (in Mac) or \code{Shift} + \code{Control} + \code{X} (in Win) and type the extension name.
+\begin{itemize}
+    \item \href{https://marketplace.visualstudio.com/items?itemName=marink2.forte-lang}{forte-lang}: syntax highlighting when working with \textsc{Forte} or \textsc{Psi4} files in VSCode.
+    \item \href{https://marketplace.visualstudio.com/items?itemName=evangelistalab.vibemol}{VibeMol}: molecular visualization and editing inside VSCode.
+    \item \href{https://marketplace.visualstudio.com/items?itemName=ms-python.black-formatter}{Blackformatter}: Formatting support for Python files in VS Code. 
+    \item \href{https://marketplace.visualstudio.com/items?itemName=bioinfo.markitdown-vscode}{MarkItDown}: Right-click a .pdf, .docx, .pptx, .xlsx, or a dozen other formats and get a clean .md next to it. Significantly saves your token!
+\end{itemize}
+\subsection{Setting VSCode for remote access to cluster}
+To login into the cluster from your VSCode editor set up the cluster as a remote host:
+\begin{itemize}
+    \item[1.] Open command pallette: press \code{Shift} + \code{Command} + \code{P} (in Mac) or \code{Shift} + \code{Control} + \code{P} (in Win)
+    \item[2.] Type and select ``Connect to Host ...'' option
+    \item[3.] Select ``Configure SSH Hosts ...'' option
+    \item[4.] Select ``\{path\_to\_your\_home\}/.ssh/config'' option, this will open the ``config'' file in your editor
+    \item[5.] Type the following in the ``config'' file and \textbf{save} the file by pressing \code{Command} + \code{S} (in Mac) or \code{Control} + \code{S} (in Win):
+\begin{graycode}
+(*@\red{Host}@*) he.chem.emory.edu
+  (*@\red{HostName}@*) he.chem.emory.edu
+  (*@\red{User}@*) (*@\fgray{your\_cluster\_username}@*)
+\end{graycode}
+\end{itemize}
+Once your cluster host is set up, you can open your cluster profile in VSCode:
+\begin{itemize}
+    \item[1.] Open command pallette or click on the ``\textgreater\textless'' symbol at the bottom left corner of the VSCode window
+    \item[2.] Type and select ``Connect to Host ...'' option
+    \item[3.] Select ``he.chem.emory.edu'' option
+\end{itemize}
+
+\pagebreak
+\section{Git and GitHub}
+
+Section authors: Abby, Charli
+
+\subsection{Introduction to Git}
+Git is a version control system that allows you to track changes to files and collaborate with others without overwriting each other's work. GitHub is a cloud-based platform that hosts Git repositories and provides tools for collaboration, code review, and project management. In the Evangelista group, most code development occurs through Git and GitHub. Before making changes to a shared codebase, it is important to understand how to clone repositories, create branches, commit changes, and open pull requests.
+
+\subsection{Cloning Repositories}
+A `repository' can be thought of as a large folder or workspace containing all files and software development related to a specific coding project. For example, our group's quantum chemistry program package Forte2 is contained in a Git repository found \href{https://github.com/evangelistalab/forte2}{here}. 
+
+Using \code{\red{git} clone} allows you to create a local copy of a repository on your computer. It's not \textit{just} a copy, though: it has the added benefit that you can upload changes made to that repository locally back to the cloud version on GitHub. 
+\begin{graycode}
+    git clone git@github.com:username/repository.git
+\end{graycode}
+To verify that Git is tracking the repository, and to see changes when you make them, use \code{\red{git} status}. You can navigate through the repository in the same way you would a normal directory in the terminal, and you can also open it with VSCode.
+
+\subsection{Creating Branches}
+A `branch' is a copy of the main repository you create to safely develop and test new code for a collaborative project. NEVER make substantial changes directly on the main branch. Instead, you can create a feature branch, and if desired, eventually request to merge it with the main branch to implement your feature to the program. You can also locally edit existing branches created by others. To view all local branches, and identify your current branch, use \code{\red{git} branch}. The current branch is marked with a \code{*}. To create a new branch and switch to it immediately:
+\begin{graycode}
+    git checkout -b my_new_feature #name of new branch
+\end{graycode}
+
+Switch between branches with \code{git switch branch\_name} or \code{git checkout branch\_name}. If the branch already exists on GitHub but not on your computer, Git will usually create a local tracking branch automatically the first time you switch to it.
+
+\subsection{Committing and Pushing Changes}
+After modifying files on your branch, you can save your work locally by creating a \emph{commit}, and then upload those commits to GitHub by pushing them to the remote repository. This is particularly useful when working across multiple machines. For example,
+
+\[
+\text{Local computer}
+\rightarrow
+\text{GitHub}
+\rightarrow
+\text{Cluster}
+\]
+
+allows you to continue working on the same branch in your remote cluster directory.
+A typical workflow is
+
+\begin{itemize}
+    \item[1.] Check the current repository status using \code{\red{git} status}.
+
+    \item[2.] Stage the files you would like to include in the next commit:
+    \begin{graycode}
+git add -a #for all modified files
+    \end{graycode}
+
+    or stage individual files by name.
+
+    \item[3.] Create a commit describing your changes:
+    \begin{graycode}
+git commit -m "commit message"
+    \end{graycode}
+
+    \item[4.] Upload your commits to GitHub:
+    \begin{graycode}
+git push origin my_new_feature
+    \end{graycode}
+\end{itemize}
+
+If this is the first time pushing a newly created branch, Git may suggest using
+
+\begin{graycode}
+git push --set-upstream origin my_new_feature
+\end{graycode}
+
+which establishes the connection between your local branch and its corresponding branch on GitHub.
+
+\subsection{Pull Requests}
+
+Once your changes have been tested and are ready for review, you can open a Pull Request (PR) on GitHub. A pull request allows other developers to review your code before it is merged into the main branch.
+
+Before opening a pull request, it is good practice to update your branch with the latest changes from the main branch:
+
+\begin{graycode}
+git switch main
+git pull
+git switch my_new_feature
+git merge main
+\end{graycode}
+
+If Git reports merge conflicts, edit the affected files to resolve the conflicts, then stage the resolved files and complete the merge with
+
+\begin{graycode}
+git add .
+git commit
+\end{graycode}
+
+Once your branch has been updated successfully, push it to GitHub and open a pull request through the GitHub web interface.
+
+\subsection{Common Git Issues and Useful Tips}
+
+\subsubsection{Checking Repository Status}
+
+The command \code{\red{git} status} is one of the most useful Git commands and should be used frequently. It reports
+
+\begin{itemize}
+\item the current branch,
+\item modified and staged files,
+\item whether your branch is synchronized with its remote counterpart (ahead, behind, or diverged).
+\end{itemize}
+
+For example,
+
+\begin{graycode}
+Your branch is ahead of `origin/my_new_feature' by 3 commits.
+\end{graycode}
+
+means your local branch contains commits that have not yet been pushed to GitHub. Use
+\code{\red{git} push} to upload them. Conversely,
+
+\begin{graycode}
+Your branch is behind `origin/my_new_feature' by 2 commits.
+\end{graycode}
+
+indicates that the remote branch contains newer commits. You should update your local branch before continuing work.
+
+If Git reports that your branch has \emph{diverged}, both your local and remote branches contain unique commits. In this case, you will need to merge or rebase the remote changes before pushing your work.
+
+\subsubsection{Fetching and Pulling Updates}
+
+Git distinguishes between downloading changes from a remote repository and incorporating those changes into your local branch. The command \code{\red{git} fetch} downloads the latest commits and updates Git's record of the remote repository (for example, \code{origin/main}) without modifying your current branch or working files. This allows you to inspect incoming changes before applying them.
+
+By contrast, \code{\red{git} pull} first performs a \code{\red{git} fetch}, then immediately updates your current branch by merging (or rebasing, depending on your Git configuration) the fetched commits.
+
+A common workflow is
+
+\begin{graycode}
+git fetch
+git status
+\end{graycode}
+
+to determine whether your branch is ahead of, behind, or has diverged from the remote branch before deciding how to proceed.
+
+\subsubsection{Git Stash}
+If you want to pull the latest updates of a branch without overwriting local changes you have made, you can temporarily `stash' updated files using \code{\red{git} stash}. Without any additional file argument, this will stash every tracked file, but you can also select specific files via 
+\code{\red{git} stash push <filename>}.  Then, after using \code{\red{git} pull} to get the latest updates, you can recover what you stashed using \code{\red{git} stash pop}. You can also view your stash with \code{\red{git} stash list}.
+
+\subsubsection{Comparing Changes}
+
+To inspect changes before committing them,
+
+\begin{graycode}
+git diff
+\end{graycode}
+
+shows unstaged modifications, while
+
+\begin{graycode}
+git diff --staged
+\end{graycode}
+
+shows the changes that have already been staged for the next commit.
+
+To view the recent commit history,
+
+\begin{graycode}
+git log --oneline --graph --decorate
+\end{graycode}
+
+provides a compact visualization of the repository history and branching structure.
+
+\subsubsection{Synchronizing Branches}
+
+When updating a feature branch, you can either merge or rebase changes from the latest version of the \code{main} branch. Rebasing rewrites your branch so that your commits are replayed on top of the updated \code{main} branch, producing a cleaner, linear project history.
+
+To rebase your current branch,
+
+\begin{graycode}
+git switch main
+git pull
+git switch my_new_feature
+git rebase main
+\end{graycode}
+
+If your current branch contains local commits that have not yet been pushed, you may prefer \code{\red{git} pull --rebase} instead of \code{\red{git} pull}. Rather than creating an additional merge commit, Git temporarily removes your local commits, updates the branch with the latest remote changes, and then reapplies your commits on top of the updated branch. This often results in a cleaner project history.
+
+Because rebasing rewrites commit history, you may need to update the remote branch afterward using
+
+\begin{graycode}
+git push --force-with-lease
+\end{graycode}
+
+if you have previously pushed the rebased commits.
+
+If Git reports conflicts during the rebase, resolve them manually, stage the affected files using \code{\red{git} add}, and continue with
+
+\begin{graycode}
+git rebase --continue
+\end{graycode}
+
+If you decide to cancel the rebase,
+
+\begin{graycode}
+git rebase --abort
+\end{graycode}
+
+Because rebasing rewrites commit history, Git will usually reject a normal push afterward. Instead, use
+
+\begin{graycode}
+git push --force-with-lease
+\end{graycode}
+
+The \code{--force-with-lease} option safely updates the remote branch while ensuring that you do not accidentally overwrite commits made by someone else. In general, prefer \code{--force-with-lease} over \code{--force}.
+\subsubsection{Resetting a Branch}
+
+If you would like to discard all local commits and make your current branch identical to another branch (for example, \code{main}), first make sure that any work you wish to keep has been committed or stashed.
+
+First update your local copy of the remote repository,
+
+\begin{graycode}
+git fetch origin
+\end{graycode}
+
+then reset your branch using
+
+\begin{graycode}
+git reset --hard origin/main
+\end{graycode}
+
+This command permanently discards all local commits and uncommitted changes, replacing your current branch with the latest version of \code{origin/main}. Use this command with caution, as the discarded work cannot be recovered unless it has been committed elsewhere.
+\subsubsection{Authentication and SSH Keys}
+GitHub no longer allows password authentication for Git operations. If you receive authentication errors when pushing changes, you may need to configure an SSH key.
+\begin{itemize}
+\item[1.] Check whether you already have an SSH key:
+\begin{graycode}
+    ls ~/.ssh
+\end{graycode}
+Look for files such as \code{id\_ed25519} or \code{id\_ed25519.pub}.
+
+\item[2.] If no key exists, create one:
+\begin{graycode}
+    ssh-keygen -t ed25519 -C "your_account_email@github.com"
+\end{graycode}
+Press Enter to accept the default file location.
+
+\item[3.] Start the SSH agent and add your key:
+ %how do i do a dollar sign without the backslash............
+\begin{graycode}
+    eval "\$(ssh-agent -s)"
+    ssh-add ~/.ssh/id_ed25519
+\end{graycode}
+
+\item[4.] Display your public key and add it to GitHub::
+\begin{graycode}
+    cat ~/.ssh/id_ed25519.pub
+\end{graycode}
+Copy the output. Log into GitHub, click your profile picture → Settings. Select SSH and GPG keys, click New SSH key. Paste the copied key and save. Test the connection:
+\begin{graycode}
+    ssh -T git@github.com
+\end{graycode}
+\textit{If successful}:
+``Hi username! You've successfully authenticated..."
+\end{itemize}
+Note: For WSL users, SSH keys generated in Windows PowerShell and Ubuntu (WSL) are stored in different locations. If GitHub authentication works in one environment but not the other, you may need to generate or copy your SSH key into the environment where Git is being used.
+
+\pagebreak
+\section{Slurm-based Cluster Basics}
+Section Authors: Kevin, Abby, Charli
+\subsection{Submitting jobs}
+You've learned how \code{ssh} works in the previous section. We will dive right into how to submit a job. The usual way is to set up a \code{.py} file (python input), the create a \code{.sh} file (submission script that tells cluster to execute python input). An example of a \code{.sh} script for our cluster is shown below:
+\begin{graycode}
+#!/bin/bash
+#SBATCH --job-name=my_job #should be something informative
+#SBATCH --partition=day-long-cpu #can also use old-day-long-cpu
+#SBATCH --time=3:00:00
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=16
+#SBATCH --exclude=node1 #if a node is down
+#SBATCH --mem-per-cpu=7500M
+
+#if forte2 is compiled from source and needed for the job:
+source activate base
+conda activate forte2 
+
+export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+export MKL_NUM_THREADS=$SLURM_CPUS_PER_TASK
+
+#execute input using python and write output to specified file
+python input.py > output.out 
+
+\end{graycode}
+\subsection{Monitoring Jobs}
+\begin{itemize}
+\item[] Use \code{\red{squeue} -u \red{<}username\red{>} | wc -l} to check how many jobs a user has pending/running in the cluster.
+\item[] Use \code{\red{watch} -n 5 squeue --me} to continuously monitor your job (refreshes every 5 seconds, similar to how \code{top} works). Or a specific job: \code{watch -n 5 "squeue -j 10086"}
+$\leftarrow$ insert your jobID.
+\item[] Use \code{\red{sstat} -j 10086.batch \
+      --format=JobID,MaxRSS,AveRSS,AveCPU} to check resource usage of a running job.
+\item[] Use \code{\red{ssh} node01} to login to the node running your job. 
+\item[] Use \code{\red{scancel} 10086} to cancel a single job.
+\item[] Use \code{\red{sinfo}} to check cluster partition.
+\item[] Use \code{\red{srun} -p interactive-cpu -t 12:00:00 --pty bash} to run an interactive job, for example, a Jupyternotebook seesion. Specify your desired allocation length of time. Check jobID and node partition to login to the allocated node. 
+\item[] Use \code{\red{top}} to show all processes running in your current node, type q to exit.
+\item[] Use \code{\red{kill} \red{<}process number\red{>}} to stop a process by providing its number
+\end{itemize}
+\subsection{Interactive Jobs and Using Jupyter Notebook}
+
+Interactive jobs provide access to compute resources for testing code, exploring data, and running Jupyter Notebook sessions. They should be used for development and short experiments rather than long-running production jobs.
+
+Request an interactive allocation through the cluster scheduler. For example, on a Slurm-based cluster:
+
+\begin{verbatim}
+salloc --time=01:00:00 --cpus-per-task=4 --mem=16G
+\end{verbatim}
+
+Once the allocation is available, start an interactive shell on the assigned compute node:
+
+\begin{verbatim}
+srun --pty bash
+\end{verbatim}
+
+Activate the Conda environment:
+
+\begin{verbatim}
+conda activate <environment-name>
+\end{verbatim}
+
+Install Jupyter in the environment if needed:
+
+\begin{verbatim}
+conda install jupyterlab
+\end{verbatim}
+
+Start Jupyter Notebook without opening a browser on the cluster:
+
+\begin{verbatim}
+jupyter lab --no-browser --port=8888
+\end{verbatim}
+
+Copy the URL printed by Jupyter, including its access token. To open it from a local computer, create an SSH tunnel in a separate local terminal:
+
+\begin{verbatim}
+ssh -N -L 8888:<compute-node>:8888 <username>@<cluster-login-node>
+\end{verbatim}
+
+Replace \texttt{<compute-node>}, \texttt{<username>}, and \texttt{<cluster-login-node>} with the appropriate values for the cluster. Then open the Jupyter URL in a local browser, using \texttt{http://localhost:8888} in place of the cluster hostname if necessary.
+
+When finished, stop Jupyter with \texttt{Ctrl+C}, exit the interactive shell, and release the allocation:
+
+\begin{verbatim}
+exit
+scancel <job-id>
+\end{verbatim}
+
+\pagebreak
+\section{Package Installation}
+Section authors: Charli, Kevin, Abby 
+\subsection{Setting up Conda}
+Download and install Miniconda from the official Conda documentation:
+
+\begin{center}\url{https://docs.conda.io/projects/miniconda/en/latest/}\end{center}
+
+After installation, open a new terminal and confirm that Conda is available:
+
+\begin{verbatim}conda --version\end{verbatim}
+
+If the command is not recognized, initialize Conda for the current shell and restart the terminal:
+
+\begin{verbatim}conda init\end{verbatim}
+\subsection{Setting up environment}
+Navigate to the project directory before creating the environment. If the project provides an \texttt{environment.yml} file, create the environment with:
+
+\begin{verbatim}conda env create -f environment.yml\end{verbatim}
+
+Activate the environment using the name specified in \texttt{environment.yml}:
+
+\begin{verbatim}conda activate <environment-name>\end{verbatim}
+
+If no environment file is provided, a new environment can be created manually. For example:
+
+\begin{verbatim}conda create --name <environment-name> python=3.11conda activate <environment-name>\end{verbatim}
+
+Additional packages can then be installed using Conda or pip:
+
+\begin{verbatim}conda install <package-name>pip install <package-name>\end{verbatim}
+
+To verify the environment and view its installed packages, run:
+
+\begin{verbatim}conda info --envsconda list\end{verbatim}
+
+When finished working on the project, deactivate the environment with:
+
+\begin{verbatim}conda deactivate\end{verbatim}
+\subsection{Psi4}
+Please see instructions from \href{https://psicode.org}{Psi4 official website}.
+\subsection{Forte}
+Please see instructions from \href{https://forte.readthedocs.io/en/latest/index.html}{Forte documentation}.
+\subsection{Forte2}
+Please see instructions from \href{https://forte2.readthedocs.io/en/latest/index.html}{Forte2 documentation}.
+\subsection{Cluster}
+Your cluster profile comes with pre-installed (global) software pacages such as \textsc{Conda} and \textsc{Orca}. However, some packages will need to be installed independently. Proceeding is a list of useful software packages and how to install them in your cluster profile.
+\subsubsection{Visual Molecular Dynamics}
+Visual Molecular Dynamics (or VMD) is a free software that allows you to visualize molecules, orbitals, protein structures, and more. To install VMD in your cluster profile:
+\begin{itemize}
+    \item[1.] Download Linux based VMD \code{.tar} package from \href{https://www.ks.uiuc.edu/Development/Download/download.cgi}{here} (follow the registration steps) into your local computer
+    \item[2.] In terminal, go to the folder where the \code{.tar} package was downloade
+    \item[3.] Push the \code{.tar} package into your cluster's \code{src} folder by typing the following in your terminal:
+    \begin{graycode}
+scp (*@\fgray{tar\_package}@*) (*@\fgray{username}@*)@he.chem.emory.edu:/home/(*@\fgray{username}@*)/src/
+    \end{graycode}
+    \item[4.] On your cluster's terminal, go to your \code{src} folder and type:
+    \begin{graycode}
+tar -xvf vmd-1.9.3.bin.LINUXAMD64.opengl.tar
+    \end{graycode}
+    \item[5.] (Sanity Check) You should now see a folder like \code{vmd-1.9.3} inside your \code{src} folder.
+    \item[6.] Go inside the \code{vmd-1.9.3} folder, open the \code{configure} file, and change the following user modifiable installation parameters by typing in terminal \code{\red{vi} configure} (remember to press \code{i} to switch from viewing to editing file):
+\begin{graycode}
+\$install_bin_dir="/usr/local/bin";
+\$install_library_dir="/usr/local/lib/\$install_name";
+\end{graycode}
+to
+\begin{graycode}
+\$install_bin_dir="/home/(*@\fgray{username}@*)/vmd";
+\$install_library_dir="/home/(*@\fgray{username}@*)/src/\$install_name";
+\end{graycode}
+    \item[7.] Press \code{esc} key, then type ``:q'' and press enter to exit and save the edits.
+    \item[8.] Type in terminal \code{./configure} to excecute it
+    \item[9.] Go inside the \code{src} folder (the one in the \code{vmd-1.9.3} folder) and type in terminal \code{\red{make} install}
+    \item[10.] Open your cluster's \code{.bashrc} file by typing in terminal \code{\red{vi} \textasciitilde{}/.bashrc}, then press \code{i} to switch from viewing to editing file
+    \item[11.] add the following to the end of the \code{.bashrc} file:
+    \begin{graycode}
+        export PATH="/home/(*@\fgray{username}@*)/vmd:\$PATH"
+        export VMDPATH="/home/(*@\fgray{username}@*)/vmd/vmd"
+    \end{graycode}
+    \item[12.] Press \code{esc} key, then type ``:q'' and press enter to exit and save the edits.
+    \item[13.] Compile the \code{.bashrc} file by typing in terminal \code{\red{source} \textasciitilde{}/.bashrc}
+    \item[14.] (Sanity Check) typing \code{\red{which} vmd} in terminal should return \code{~/vmd/vmd}
+\end{itemize}
+% \subsubsection{ImageMagick}
+% ImageMagick software is utilized alongside VMD to generate cube files. To install it in your cluster's profile:
+% \begin{itemize}
+%     \item[1.] Download the Linux version of ImageMagick from \href{https://imagemagick.org/download/#gsc.tab=0}{here} into your local computer
+% \end{itemize}
+
+\pagebreak
+\section{Troubleshooting}
+Ask an agent and talk to your peers!
+\end{document}
